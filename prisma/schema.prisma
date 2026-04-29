@@ -1,0 +1,129 @@
+// Neo Jobs - AI Job Application Assistant
+// SQLite + Prisma. Designed for a single demo user MVP, but multi-user ready.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// -----------------------------
+// Users / Resumes
+// -----------------------------
+
+model User {
+  id          String   @id @default(cuid())
+  name        String?
+  email       String?  @unique
+  createdAt   DateTime @default(now())
+
+  resume      Resume?
+  preferences Preferences?
+  applications Application[]
+  feedback    Feedback[]
+}
+
+model Resume {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  rawText       String   // full extracted text
+  fileName      String?
+  uploadedAt    DateTime @default(now())
+
+  // Structured fields stored as JSON strings
+  skillsJson    String   // SkillEntry[] => [{name, level, years}]
+  experienceJson String  // ExperienceEntry[]
+  projectsJson  String   // ProjectEntry[]
+  educationJson String   // EducationEntry[]
+
+  totalYears    Float    @default(0)
+  primaryRole   String?  // e.g. "Frontend Developer"
+}
+
+model Preferences {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  remoteOnly    Boolean  @default(false)
+  preferredLocations String @default("")  // CSV
+  minSalaryLpa  Float?
+  roleType      String?  // "fulltime" | "contract" | "intern"
+  autoApply     Boolean  @default(false)
+  excludedCompanies String @default("") // CSV
+}
+
+// -----------------------------
+// Jobs
+// -----------------------------
+
+model Job {
+  id            String   @id @default(cuid())
+  title         String
+  company       String
+  companyType   String   // startup | mnc | midsize | unicorn | agency
+  location      String
+  workMode      String   // remote | hybrid | onsite
+  minYears      Float
+  maxYears      Float
+  salaryLpaMin  Float?
+  salaryLpaMax  Float?
+  description   String
+  tagline       String   // "Global tech leader with strong telecom focus"
+  level         String   // entry | mid | senior | lead
+  category      String   // frontend | backend | aiml | devops | product | data | mobile | qa | design | sre | security
+  requiredSkillsJson String // string[]
+  niceToHaveSkillsJson String // string[]
+  postedAt      DateTime @default(now())
+
+  questions     ScreeningQuestion[]
+  applications  Application[]
+}
+
+model ScreeningQuestion {
+  id            String   @id @default(cuid())
+  jobId         String
+  job           Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  question      String
+  type          String   // single_choice | multi_choice | text | numeric
+  optionsJson   String   @default("[]") // string[]
+  required      Boolean  @default(true)
+  order         Int      @default(0)
+}
+
+// -----------------------------
+// Applications + Feedback
+// -----------------------------
+
+model Application {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId         String
+  job           Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  status        String   // applied | skipped | pending
+  matchScore    Float
+  answersJson   String   @default("{}") // {questionId: answer}
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([userId, jobId])
+}
+
+model Feedback {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId         String
+  signal        String   // applied | skipped | disliked_batch
+  category      String?
+  skillsJson    String   @default("[]")
+  createdAt     DateTime @default(now())
+}

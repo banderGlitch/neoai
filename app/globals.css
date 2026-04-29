@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html, body {
+  height: 100%;
+  background: #f7f8ff;
+  color: #0f172a;
+}
+
+@layer components {
+  .neo-card {
+    @apply bg-white rounded-2xl border border-slate-100 shadow-card p-4;
+  }
+  .neo-pill {
+    @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-white text-slate-700;
+  }
+  .neo-btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border border-slate-200 bg-white text-slate-800 hover:bg-slate-50 transition text-sm font-medium;
+  }
+  .neo-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-neo-500 text-white hover:bg-neo-600 transition text-sm font-medium shadow-pop;
+  }
+  .neo-btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-full text-slate-600 hover:bg-slate-100 transition text-sm;
+  }
+  .gradient-bg {
+    background:
+      radial-gradient(120% 80% at 50% 0%, #e9eeff 0%, #f7f8ff 60%, #ffffff 100%);
+  }
+}
+
+.scroll-fade {
+  mask-image: linear-gradient(to bottom, transparent 0, black 24px, black calc(100% - 24px), transparent 100%);
+}
+
+.dot-typing::after {
+  content: " .";
+  animation: dots 1.4s steps(3, end) infinite;
+}
+@keyframes dots {
+  0%, 20% { content: " ."; }
+  40% { content: " . ."; }
+  60%, 100% { content: " . . ."; }
+}
