@@ -57,7 +57,7 @@ const TEMPLATES: Template[] = [
     titles: ["Mobile Engineer", "Android Developer", "iOS Developer", "React Native Engineer", "Flutter Developer"],
     required: [
       ["android", "java"],
-      ["ios", "javascript"],
+      ["ios"],
       ["react-native", "react", "typescript"],
       ["flutter"],
     ],
